@@ -335,8 +335,12 @@ export class JointGate {
     }
 
     // ── ผ่านครบ
-    const nearBoundary = this.binner.isNearBoundary(smoothed);
+    // score() commits this frame's hysteresis lock (ผ่าน bin()); ต้องเรียกก่อน
+    // isNearBoundary() เพื่อให้ flag สะท้อน lock ที่เพิ่งตัดสินของเฟรมนี้ —
+    // เฟรมแรกที่ scored หรือหลัง reset lockedBin ยังเป็น null ถ้าอ่าน
+    // isNearBoundary ก่อน จะได้ nearBoundary=true ผิด ๆ ทุกครั้ง
     const score = this.binner.score(smoothed);
+    const nearBoundary = this.binner.isNearBoundary(smoothed);
     this.lastGoodScore = score;
 
     return {
