@@ -179,14 +179,26 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 .fl { background: var(--green); } .fm { background: var(--yellow); } .fh { background: var(--orange); } .fu { background: var(--red); }
 
 /* summary */
-.sum-cards { display: flex; gap: 8px; margin-bottom: 12px; }
+.sum-cards { display: flex; gap: 8px; margin-top: 12px; }
 .sum-c { flex:1; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
 .sum-l { font-size: 9px; color: var(--muted); margin-bottom: 4px; letter-spacing: .05em; }
 .sum-v { font-size: 24px; font-weight: 800; line-height: 1; }
+.sum-v.sm { font-size: 18px; }
 .sum-s { font-size: 9px; color: var(--muted); margin-top: 3px; }
-.risk-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); }
+
+/* คะแนนสูงสุด = ค่าหลัก เพราะเป็นตัวกำหนด action level ตาม worksheet */
+.peak-c { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.peak-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.peak-lv { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; }
+.peak-row { display: flex; align-items: baseline; gap: 5px; }
+.peak-v { font-size: 40px; font-weight: 800; line-height: 1; }
+.peak-s { font-size: 12px; color: var(--muted); font-weight: 600; }
+.peak-dc { font-size: 10px; color: var(--muted); margin-top: 7px; line-height: 1.55; }
+.avg-note { font-size: 9px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+
+.risk-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--border); }
 .risk-bar div { height: 100%; }
-.risk-legend { display: flex; justify-content: space-between; font-size: 9px; margin-top: 5px; }
+.risk-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 9px; margin-top: 6px; }
 
 /* rula */
 .rg { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 10px; }
@@ -405,19 +417,28 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
         <div class="sec-title">สรุปผลการบันทึก</div>
         <div class="tag" id="sumTag">-</div>
       </div>
-      <div class="sum-cards">
-        <div class="sum-c"><div class="sum-l" id="sAvgL">RULA เฉลี่ย</div><div class="sum-v" id="sAvg">-</div><div class="sum-s" id="sAvgS">/7</div></div>
-        <div class="sum-c"><div class="sum-l" id="sMaxL">RULA สูงสุด</div><div class="sum-v" id="sMax">-</div><div class="sum-s" id="sMaxS">/7</div></div>
-        <div class="sum-c"><div class="sum-l">ระยะเวลา</div><div class="sum-v" id="sDur" style="font-size:20px">-</div><div class="sum-s" id="sFr">-</div></div>
+      <!-- คะแนนสูงสุดขึ้นก่อน: worksheet ใช้ท่าที่แย่ที่สุดกำหนดระดับการดำเนินการ -->
+      <div class="peak-c">
+        <div class="peak-hd">
+          <div class="sum-l" id="sMaxL" style="margin-bottom:0">RULA สูงสุด</div>
+          <div class="peak-lv" id="sPeakLv">-</div>
+        </div>
+        <div class="peak-row">
+          <div class="peak-v" id="sMax">-</div>
+          <div class="peak-s" id="sMaxS">/7</div>
+        </div>
+        <div class="peak-dc" id="sPeakDc">-</div>
       </div>
+
       <div class="sum-l" style="margin-bottom:6px">สัดส่วนเวลาในแต่ละระดับความเสี่ยง</div>
       <div class="risk-bar" id="rbar"></div>
-      <div class="risk-legend">
-        <span class="cl">● ปลอดภัย</span>
-        <span class="cm">● ปานกลาง</span>
-        <span class="ch">● สูง</span>
-        <span class="cu">● สูงมาก</span>
+      <div class="risk-legend" id="rlegend"></div>
+
+      <div class="sum-cards">
+        <div class="sum-c"><div class="sum-l" id="sAvgL">RULA เฉลี่ย</div><div class="sum-v sm" id="sAvg">-</div><div class="sum-s" id="sAvgS">/7</div></div>
+        <div class="sum-c"><div class="sum-l">ระยะเวลา</div><div class="sum-v sm" id="sDur">-</div><div class="sum-s" id="sFr">-</div></div>
       </div>
+      <div class="avg-note">ค่าเฉลี่ยเป็นข้อมูลอ้างอิงเท่านั้น — คะแนน RULA/REBA เป็นลำดับขั้น (ordinal) ที่ได้จากการเปิดตาราง ระยะห่างระหว่างคะแนนไม่เท่ากัน จึงไม่ควรใช้ค่าเฉลี่ยตัดสินระดับความเสี่ยง ให้ยึดคะแนนสูงสุดและสัดส่วนเวลาด้านบน</div>
     </div>
 
     <!-- RULA Score -->
@@ -492,7 +513,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 <script type="module">
 import { AssessmentGate, GateStatus } from './ergoGate.js';
-import { rulaScore, rebaScore, DEFAULT_FACTORS, isAllDefault } from './ergoScore.js';
+import { rulaScore, rebaScore, rulaAction, rebaAction, DEFAULT_FACTORS, isAllDefault } from './ergoScore.js';
 
 const $ = id => document.getElementById(id);
 
@@ -770,6 +791,13 @@ const SCORE_LAYOUT = {
   },
 };
 
+// ชื่อระดับความเสี่ยงสำหรับแถบสัดส่วนเวลา — index ตรงกับ r.level ของแต่ละมาตรฐาน
+// RULA ใช้ระดับ 1-4 (ช่อง 0 จึงว่างไว้) ส่วน REBA ใช้ 0-4
+const LV_TH = {
+  RULA: ['', 'ยอมรับได้', 'ควรตรวจสอบ', 'ควรแก้ไขเร็ว ๆ นี้', 'ต้องแก้ไขทันที'],
+  REBA: ['น้อยมาก', 'ต่ำ', 'ปานกลาง', 'สูง', 'สูงมาก'],
+};
+
 // คะแนนรายข้อต่อที่แสดงคือค่า "หลังบวกค่าปรับแล้ว" (r.adj) ไม่ใช่ค่าฐานจาก gate
 // เพราะเป็นตัวเลขที่ถูกใช้เปิดตารางจริง
 function renderCells(r) {
@@ -957,18 +985,39 @@ function analyze() {
   const dur = Math.round((buf[N-1].t-buf[0].t)/1000);
   const worst = buf.reduce((mx,f)=>f.r.grand>mx.r.grand?f:mx, buf[0]);
   const maxScale = method==='RULA' ? 7 : 15;
+  // ค่าเฉลี่ยต้องใช้ระดับความเสี่ยงของตัวมันเอง ไม่ใช่ของเฟรมที่แย่ที่สุด
+  // เดิมทาสีด้วย riskClass(worst.r) ทำให้ session ที่ปลอดภัยเกือบทั้งหมด
+  // แต่มีเฟรมเสี่ยงสูงแวบเดียว แสดงค่าเฉลี่ยเป็นสีแดง = รุนแรงเกินจริง
+  const avgAct = method==='RULA' ? rulaAction(Math.round(avgG)) : rebaAction(Math.round(avgG));
 
   $('sumSec').style.display='';
   $('sumTag').textContent = `${dur}s · ${N} frames` + (gatedOut ? ` · กรองออก ${gatedOut}` : '');
   $('sAvgL').textContent=`${method} เฉลี่ย`; $('sMaxL').textContent=`${method} สูงสุด`;
   $('sAvgS').textContent=`/${maxScale}`;     $('sMaxS').textContent=`/${maxScale}`;
-  $('sAvg').textContent=avgG.toFixed(1); $('sAvg').className='sum-v '+riskClass(worst.r);
-  $('sMax').textContent=maxG; $('sMax').className='sum-v '+riskClass(worst.r);
+  // ── ค่าหลัก: คะแนนสูงสุด + ระดับการดำเนินการของท่านั้น ──
+  $('sMax').textContent=maxG;          $('sMax').className='peak-v '+riskClass(worst.r);
+  $('sPeakLv').textContent=worst.r.lv; $('sPeakLv').className='peak-lv '+riskClass(worst.r);
+  $('sPeakDc').textContent=worst.r.dc;
+
+  // ── ค่ารอง: เฉลี่ย ใช้ระดับของตัวมันเอง ไม่ใช่ของ worst ──
+  $('sAvg').textContent=avgG.toFixed(1);
+  $('sAvg').className='sum-v sm '+riskClass({ method, level:avgAct.level });
   $('sDur').textContent=dur+'s'; $('sFr').textContent=Math.round(N/Math.max(dur,1))+' fps avg';
 
+  // ── สัดส่วนเวลา: แสดงเฉพาะระดับที่เกิดขึ้นจริง พร้อม % กำกับ ──
   const colors=['#10b981','#10b981','#f59e0b','#f97316','#ef4444'];
   const bar=$('rbar'); bar.innerHTML='';
-  for(let i=0;i<=4;i++){if(pct[i]>0){const d=document.createElement('div');d.style.width=pct[i]+'%';d.style.background=colors[i];bar.appendChild(d);}}
+  const lg=$('rlegend'); lg.innerHTML='';
+  for(let i=0;i<=4;i++){
+    if(pct[i]<=0) continue;
+    const d=document.createElement('div');
+    d.style.width=pct[i]+'%'; d.style.background=colors[i];
+    d.title=`${LV_TH[method][i]} ${pct[i]}%`;
+    bar.appendChild(d);
+    const s=document.createElement('span');
+    s.innerHTML=`<b style="color:${colors[i]}">●</b> ${LV_TH[method][i]} ${pct[i]}%`;
+    lg.appendChild(s);
+  }
 
   showScore(worst.r,'worst');
   $('sdot').className='sdot on'; $('stxt').textContent='ประมวลผลเสร็จ — ดูผลด้านขวา';
