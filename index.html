@@ -190,8 +190,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 
 /* rula */
 .rg { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 10px; }
-/* คะแนนรายข้อต่อ 5 ช่อง แยกแถวจาก Grand/Action เพื่อให้ตัวเลขหลักเด่น */
-.rg-j { grid-template-columns: repeat(5,1fr); }
+/* คะแนนรายข้อต่อ 6 ช่อง แยกแถวจาก Grand/Action เพื่อให้ตัวเลขหลักเด่น */
+.rg-j { grid-template-columns: repeat(3,1fr); }
 .rg-j .rv { font-size: 18px; }
 .rg-g { grid-template-columns: repeat(2,1fr); }
 .rc { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
@@ -226,6 +226,42 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 .gate-prog { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; margin-top: 8px; }
 .gate-prog-fill { height: 100%; background: var(--indigo); transition: width .12s linear; }
 .near-hint { font-size: 10px; color: var(--yellow); margin-top: 8px; line-height: 1.5; }
+
+/* method toggle */
+.mtog { display: flex; gap: 4px; margin-left: auto; margin-right: 8px; }
+.mbtn {
+  font: inherit; font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  padding: 4px 10px; border-radius: 7px; cursor: pointer;
+  background: var(--bg3); color: var(--muted); border: 1px solid var(--border);
+}
+.mbtn.on { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+/* worksheet breakdown */
+.wsheet { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ws-i {
+  flex: 1 1 auto; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 9px; text-align: center; min-width: 62px;
+}
+.ws-l { font-size: 8px; color: var(--muted); letter-spacing: .04em; margin-bottom: 2px; }
+.ws-v { font-size: 15px; font-weight: 700; }
+
+/* assessor factors */
+.fac-note { font-size: 10px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+.fac-r {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 0; border-bottom: 1px solid var(--border);
+}
+.fac-r:last-child { border-bottom: none; }
+.fac-t { font-size: 11px; flex: 1; line-height: 1.4; }
+.fac-r input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--indigo); flex-shrink: 0; }
+.fac-r select {
+  font: inherit; font-size: 10px; background: var(--bg3); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; max-width: 52%;
+}
+.factor-warn {
+  font-size: 10px; color: var(--orange); line-height: 1.5;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+}
 
 /* AI */
 .ai-wrap { background: #0c1020; border: 1px solid #1e2840; border-radius: 12px; padding: 14px; }
@@ -370,8 +406,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
         <div class="tag" id="sumTag">-</div>
       </div>
       <div class="sum-cards">
-        <div class="sum-c"><div class="sum-l">RULA เฉลี่ย</div><div class="sum-v" id="sAvg">-</div><div class="sum-s">/7</div></div>
-        <div class="sum-c"><div class="sum-l">RULA สูงสุด</div><div class="sum-v" id="sMax">-</div><div class="sum-s">/7</div></div>
+        <div class="sum-c"><div class="sum-l" id="sAvgL">RULA เฉลี่ย</div><div class="sum-v" id="sAvg">-</div><div class="sum-s" id="sAvgS">/7</div></div>
+        <div class="sum-c"><div class="sum-l" id="sMaxL">RULA สูงสุด</div><div class="sum-v" id="sMax">-</div><div class="sum-s" id="sMaxS">/7</div></div>
         <div class="sum-c"><div class="sum-l">ระยะเวลา</div><div class="sum-v" id="sDur" style="font-size:20px">-</div><div class="sum-s" id="sFr">-</div></div>
       </div>
       <div class="sum-l" style="margin-bottom:6px">สัดส่วนเวลาในแต่ละระดับความเสี่ยง</div>
@@ -387,7 +423,11 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
     <!-- RULA Score -->
     <div class="sec">
       <div class="sec-head">
-        <div class="sec-title">RULA Score</div>
+        <div class="sec-title" id="scTitle">RULA Score</div>
+        <div class="mtog">
+          <button class="mbtn on" id="mRULA" type="button">RULA</button>
+          <button class="mbtn" id="mREBA" type="button">REBA</button>
+        </div>
         <div class="tag" id="rtag">LIVE</div>
       </div>
       <div class="gate-banner" id="gateBanner" style="display:none">
@@ -395,16 +435,13 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
         <div class="gate-msg" id="gateMsg">—</div>
         <div class="gate-prog" id="gateProgWrap" style="display:none"><div class="gate-prog-fill" id="gateProg" style="width:0%"></div></div>
       </div>
-      <div class="rg rg-j">
-        <div class="rc"><div class="rl2">Neck</div><div class="rv" id="rN">-</div></div>
-        <div class="rc"><div class="rl2">Trunk</div><div class="rv" id="rT">-</div></div>
-        <div class="rc"><div class="rl2">Shoulder</div><div class="rv" id="rS">-</div></div>
-        <div class="rc"><div class="rl2">Elbow</div><div class="rv" id="rE">-</div></div>
-        <div class="rc"><div class="rl2">Wrist</div><div class="rv" id="rW">-</div></div>
-      </div>
+      <!-- คะแนนท่าทางรายข้อต่อ (หลังบวกค่าปรับ) — JS สร้างตามโหมด -->
+      <div class="rg rg-j" id="jointScores"></div>
+      <!-- ขั้นตอนกลางของ worksheet: posture A/B → score A/B/C/D -->
+      <div class="wsheet" id="wsheet"></div>
       <div class="rg rg-g">
-        <div class="rc"><div class="rl2">Grand Score</div><div class="rv" id="rG" style="font-size:26px">-</div></div>
-        <div class="rc"><div class="rl2">Action Level</div><div class="rv" id="rA" style="font-size:26px">-</div></div>
+        <div class="rc"><div class="rl2" id="rGlbl">Grand Score</div><div class="rv" id="rG" style="font-size:26px">-</div></div>
+        <div class="rc"><div class="rl2" id="rAlbl">Action Level</div><div class="rv" id="rA" style="font-size:26px">-</div></div>
       </div>
       <div class="action-badge">
         <div class="action-num" id="aNum">?</div>
@@ -414,6 +451,21 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
         </div>
       </div>
       <div class="near-hint" id="nearHint" style="display:none"></div>
+      <div class="factor-warn" id="factorWarn" style="display:none"></div>
+    </div>
+
+    <!-- ปัจจัยที่กล้องมองไม่เห็น ต้องให้ผู้ประเมินกรอก -->
+    <div class="sec">
+      <div class="sec-head">
+        <div class="sec-title">ปัจจัยที่ต้องกรอก</div>
+        <div class="tag" id="facTag">ค่าเริ่มต้น</div>
+      </div>
+      <div class="fac-note">
+        worksheet มาตรฐานต้องใช้ข้อมูลที่กล้องด้านข้างมองไม่เห็น เช่น น้ำหนักของ การจับยึด
+        การบิด/เอียงตัว และลักษณะการทำงาน — ถ้าไม่กรอก ระบบจะคิดเป็นกรณีเบาที่สุด
+        ทำให้คะแนน<b>ต่ำกว่าความเป็นจริง</b>
+      </div>
+      <div id="facList"></div>
     </div>
 
     <!-- AI -->
@@ -440,6 +492,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
 <script type="module">
 import { AssessmentGate, GateStatus } from './ergoGate.js';
+import { rulaScore, rebaScore, DEFAULT_FACTORS, isAllDefault } from './ergoScore.js';
 
 const $ = id => document.getElementById(id);
 
@@ -455,16 +508,63 @@ let gatedOut=0;   // เฟรมที่ถูกด่านกรองป�
 // JOINT_LANDMARKS ของข้อต่อนั้นตรวจ visibility ไม่งั้นด่านที่ 1 จะบล็อก
 // ด้วย landmark ที่ไม่ได้ใช้คำนวณจริง (false OCCLUDED) หรือปล่อยผ่าน
 // landmark ที่ใช้จริงแต่ไม่ได้ตรวจ — ดู onResults() ว่าแต่ละมุมมาจากจุดไหน
-const gate = new AssessmentGate('RULA', {
-  neck:       'neck',
-  trunk:      'trunk',
-  upperArmR:  'upperArm',
-  lowerArmR:  'lowerArm',
-  wristR:     'wrist',
-});
+// REBA ต้องใช้มุมเข่าเพิ่ม เพราะคะแนนขาของ REBA มีส่วนเพิ่มจากการงอเข่า
+// ส่วน RULA ดูแค่ว่าขามีที่รองรับและสมดุลไหม ซึ่งเป็นสิ่งที่ผู้ประเมินกรอกเอง
+const JOINT_MAP = {
+  RULA: { neck:'neck', trunk:'trunk', upperArmR:'upperArm', lowerArmR:'lowerArm', wristR:'wrist' },
+  REBA: { neck:'neck', trunk:'trunk', upperArmR:'upperArm', lowerArmR:'lowerArm', wristR:'wrist',
+          legs:'knee' },
+};
+
+let method  = 'RULA';
+let factors = {...DEFAULT_FACTORS};
+let gate    = new AssessmentGate(method, JOINT_MAP[method]);
 
 const JOINT_TH = {
-  neck:'คอ', trunk:'ลำตัว', upperArmR:'ไหล่ขวา', lowerArmR:'ข้อศอกขวา', wristR:'ข้อมือขวา',
+  neck:'คอ', trunk:'ลำตัว', upperArmR:'ไหล่ขวา', lowerArmR:'ข้อศอกขวา',
+  wristR:'ข้อมือขวา', legs:'เข่า/ขา',
+};
+
+// ── ปัจจัยที่กล้องด้านข้างมองไม่เห็น ผู้ประเมินต้องกรอกเอง ──
+// default ทุกตัวคือกรณีเบาที่สุด ผลคือคะแนนต่ำกว่าจริง ไม่ใช่สูงกว่าจริง
+const FACTOR_SPEC = {
+  RULA: [
+    {k:'shoulderRaised',   t:'ไหล่ยกขึ้น'},
+    {k:'upperArmAbducted', t:'ต้นแขนกางออกจากลำตัว'},
+    {k:'armSupported',     t:'มีที่รองแขน หรือพิงอยู่'},
+    {k:'lowerArmMidline',  t:'แขนท่อนล่างทำงานข้ามแนวกลางตัว หรือกางออกด้านข้าง'},
+    {k:'wristDeviated',    t:'ข้อมือเอียงออกจากแนวกลาง'},
+    {k:'wristTwist',       t:'การบิดข้อมือ', opts:[[1,'อยู่ช่วงกลาง'],[2,'บิดจนเกือบสุดช่วง']]},
+    {k:'neckTwisted',      t:'คอบิด'},
+    {k:'neckSideBent',     t:'คอเอียงข้าง'},
+    {k:'trunkTwisted',     t:'ลำตัวบิด'},
+    {k:'trunkSideBent',    t:'ลำตัวเอียงข้าง'},
+    {k:'legs',             t:'ขาและเท้า', opts:[[1,'มีที่รองรับ สมดุล'],[2,'ไม่มีที่รองรับ หรือไม่สมดุล']]},
+    {k:'muscleUse',        t:'ท่าค้างนานกว่า 1 นาที หรือทำซ้ำเกิน 4 ครั้ง/นาที'},
+    {k:'force',            t:'แรงหรือน้ำหนักที่ใช้', opts:[
+      [0,'น้อยกว่า 2 กก. เป็นครั้งคราว'],[1,'2-10 กก. เป็นครั้งคราว'],
+      [2,'2-10 กก. ค้างหรือทำซ้ำ'],[3,'มากกว่า 10 กก. หรือกระชาก']]},
+  ],
+  REBA: [
+    {k:'trunkTwisted',     t:'ลำตัวบิด'},
+    {k:'trunkSideBent',    t:'ลำตัวเอียงข้าง'},
+    {k:'neckTwisted',      t:'คอบิด'},
+    {k:'neckSideBent',     t:'คอเอียงข้าง'},
+    {k:'legsUnilateral',   t:'ลงน้ำหนักขาเดียว หรือยืนไม่มั่นคง'},
+    {k:'shoulderRaised',   t:'ไหล่ยกขึ้น'},
+    {k:'upperArmAbducted', t:'ต้นแขนกางออกจากลำตัว'},
+    {k:'armSupported',     t:'มีที่รองแขน หรือพิงอยู่'},
+    {k:'wristDeviated',    t:'ข้อมือเอียงหรือบิดออกจากแนวกลาง'},
+    {k:'load',             t:'น้ำหนักที่ยก', opts:[
+      [0,'น้อยกว่า 5 กก.'],[1,'5-10 กก.'],[2,'มากกว่า 10 กก.']]},
+    {k:'shock',            t:'ออกแรงกระชาก หรือเร็วผิดปกติ'},
+    {k:'coupling',         t:'การจับยึด (coupling)', opts:[
+      [0,'ดี — มีที่จับพอดี'],[1,'พอใช้ — จับได้แต่ไม่ถนัด'],
+      [2,'แย่ — จับได้ไม่มั่นคง'],[3,'รับไม่ได้ — ไม่มีที่จับ']]},
+    {k:'staticPosture',    t:'ท่าค้างนานกว่า 1 นาที'},
+    {k:'repeated',         t:'ทำซ้ำเกิน 4 ครั้ง/นาที'},
+    {k:'unstablePosture',  t:'เปลี่ยนท่าเร็วและกว้าง หรือฐานไม่มั่นคง'},
+  ],
 };
 
 // ── UI STATE MACHINE ──
@@ -632,34 +732,61 @@ function ang3(A,B,C) {
 }
 function vAng(t,b) { return Math.round(Math.abs(Math.atan2(b.x-t.x,b.y-t.y)*180/Math.PI)); }
 
-// RULA grand score — คะแนนย่อยมาจาก gate (ผ่าน median + hysteresis แล้ว)
-//
-// จัดกลุ่มตาม RULA: Group A = แขน+ข้อมือ (ไหล่/ศอก/ข้อมือ), Group B = คอ+ลำตัว
-// ข้อมือถูกรวมเข้า Group A ตามมาตรฐาน
-//
-// ข้อจำกัดที่ยังเหลือ: RULA จริงใช้ตาราง A/B/C ในการรวมคะแนน รวมถึง wrist twist,
-// muscle use และ force/load ซึ่งสูตรนี้ยังไม่มี — ตัวเลขจึงเป็นค่าประมาณ
-// ใช้คัดกรองได้ แต่ยังแทนการประเมินโดยนักการยศาสตร์ไม่ได้
-function rulaFromGate(results) {
-  const n = results.neck.score,      t = results.trunk.score;
-  const s = results.upperArmR.score, e = results.lowerArmR.score;
-  const w = results.wristR.score;
-  const g = Math.min(7, Math.round((Math.max(n,t)+Math.max(s,e,w))/2+1));
-  const ac = g<=2?1:g<=4?2:g<=6?3:4;
-  return { n,t,s,e,w,g,ac,
-    lv:['','Acceptable','Investigate','Investigate soon','Investigate NOW'][ac],
-    dc:['','ท่าทางอยู่ในเกณฑ์ปลอดภัย','ควรตรวจสอบและพิจารณาปรับปรุง','ต้องปรับปรุงในเร็วๆ นี้ ความเสี่ยงสูง','ต้องแก้ไขทันที! ความเสี่ยงสูงมาก'][ac]
-  };
+// คิดคะแนนหนึ่งเฟรมตาม worksheet มาตรฐาน
+// คะแนนท่าทางฐานมาจาก gate (ผ่าน median + hysteresis แล้ว) + ค่าปรับที่ผู้ประเมิน
+// กรอก → ergoScore เปิดตาราง A/B/C ให้ ไม่มีการเฉลี่ยหรือประมาณเองอีก
+function scoreFrame(results) {
+  const s = k => results[k].score;
+  return method === 'RULA'
+    ? rulaScore({ ...factors,
+        upperArm:s('upperArmR'), lowerArm:s('lowerArmR'), wrist:s('wristR'),
+        neck:s('neck'), trunk:s('trunk') })
+    : rebaScore({ ...factors,
+        trunk:s('trunk'), neck:s('neck'), upperArm:s('upperArmR'),
+        lowerArm:s('lowerArmR'), wrist:s('wristR'), kneeAdd:s('legs') });
 }
 
+// RULA action level เริ่มที่ 1, REBA risk level เริ่มที่ 0 — แมปสีให้ตรงกันทั้งคู่
+const riskClass = r => r.method==='RULA'
+  ? ['','cl','cm','ch','cu'][r.level]
+  : ['cl','cl','cm','ch','cu'][r.level];
 const rcl = a => ['','cl','cm','ch','cu'][a]||'';
-const fcl = a => ['','fl','fm','fh','fu'][a]||'';
+
+// ป้ายกำกับช่องคะแนนของแต่ละมาตรฐาน — ขั้นตอน worksheet ไม่เหมือนกัน
+const SCORE_LAYOUT = {
+  RULA: {
+    joints:[['Neck','neck'],['Trunk','trunk'],['Legs','legs'],
+            ['Shoulder','upperArm'],['Elbow','lowerArm'],['Wrist','wrist']],
+    sheet: [['POSTURE A','postureA'],['POSTURE B','postureB'],
+            ['SCORE C','scoreC'],['SCORE D','scoreD']],
+    grandLabel:'Grand Score', actionLabel:'Action Level',
+  },
+  REBA: {
+    joints:[['Neck','neck'],['Trunk','trunk'],['Legs','legs'],
+            ['Shoulder','upperArm'],['Elbow','lowerArm'],['Wrist','wrist']],
+    sheet: [['POSTURE A','postureA'],['SCORE A','scoreA'],['POSTURE B','postureB'],
+            ['SCORE B','scoreB'],['SCORE C','scoreC']],
+    grandLabel:'REBA Score', actionLabel:'Risk Level',
+  },
+};
+
+// คะแนนรายข้อต่อที่แสดงคือค่า "หลังบวกค่าปรับแล้ว" (r.adj) ไม่ใช่ค่าฐานจาก gate
+// เพราะเป็นตัวเลขที่ถูกใช้เปิดตารางจริง
+function renderCells(r) {
+  const L = SCORE_LAYOUT[method];
+  $('jointScores').innerHTML = L.joints.map(([lbl,k])=>
+    `<div class="rc"><div class="rl2">${lbl}</div><div class="rv">${r?r.adj[k]:'–'}</div></div>`).join('');
+  $('wsheet').innerHTML = L.sheet.map(([lbl,k])=>
+    `<div class="ws-i"><div class="ws-l">${lbl}</div><div class="ws-v">${r?r[k]:'–'}</div></div>`).join('');
+}
 
 // ── GATE UI ──
 function clearScores() {
-  ['rN','rT','rS','rE','rW','rG','rA'].forEach(id=>{ $(id).textContent='–'; $(id).className='rv'; });
+  renderCells(null);
+  ['rG','rA'].forEach(id=>{ $(id).textContent='–'; $(id).className='rv'; });
   $('aNum').textContent='?'; $('aNum').className='action-num';
   $('nearHint').style.display='none';
+  $('factorWarn').style.display='none';
 }
 
 function showNoPose() {
@@ -704,13 +831,13 @@ function showGateBlock(out) {
     : 'แก้ตามคำแนะนำด้านบน แล้วคะแนนจะกลับมาแสดงเอง';
 }
 
-function showRula(r, mode='live', out=null) {
+function showScore(r, mode='live', out=null) {
   $('gateBanner').style.display='none';
-  $('rN').textContent=r.n; $('rT').textContent=r.t;
-  $('rS').textContent=r.s; $('rE').textContent=r.e; $('rW').textContent=r.w;
-  $('rG').textContent=r.g; $('rG').className='rv '+rcl(r.ac);
-  $('rA').textContent=r.ac; $('rA').className='rv '+rcl(r.ac);
-  $('aNum').textContent=r.ac; $('aNum').className='action-num '+rcl(r.ac);
+  renderCells(r);
+  const cls = riskClass(r);
+  $('rG').textContent=r.grand; $('rG').className='rv '+cls;
+  $('rA').textContent=r.level; $('rA').className='rv '+cls;
+  $('aNum').textContent=r.level; $('aNum').className='action-num '+cls;
   $('aLv').textContent=r.lv; $('aDc').textContent=r.dc;
   $('rtag').textContent = mode==='live' ? 'LIVE' : 'WORST-CASE';
 
@@ -718,6 +845,13 @@ function showRula(r, mode='live', out=null) {
   const near = out ? Object.entries(out.results).filter(([,x])=>x.nearBoundary).map(([k])=>JOINT_TH[k]||k) : [];
   $('nearHint').style.display = near.length ? '' : 'none';
   if(near.length) $('nearHint').textContent = `⚖ คะแนนคาบเส้น: ${near.join(', ')} — ค่าอยู่ในโซนกันสั่น คะแนนจึงยังไม่เปลี่ยน`;
+
+  // คะแนนที่คิดจาก default ล้วน ๆ ต่ำกว่าจริงเสมอ ต้องบอกให้ชัด ไม่ใช่ปล่อยให้เข้าใจผิด
+  const w = $('factorWarn');
+  if(isAllDefault(factors)) {
+    w.style.display='';
+    w.innerHTML='⚠ ยังไม่ได้กรอกปัจจัยด้านล่าง คะแนนนี้คิดจากกรณีเบาที่สุด จึง<b>ต่ำกว่าความเป็นจริง</b>ได้';
+  } else w.style.display='none';
 }
 
 // ── RESULTS ──
@@ -744,7 +878,8 @@ function onResults(res) {
 
   const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   const lEar=lm[7], rEar=lm[8], lS=lm[11], rS=lm[12], lE=lm[13], rE=lm[14],
-        lWr=lm[15], rWr=lm[16], lIx=lm[19], rIx=lm[20], lH=lm[23], rH=lm[24];
+        lWr=lm[15], rWr=lm[16], lIx=lm[19], rIx=lm[20], lH=lm[23], rH=lm[24],
+        rK=lm[26], rA=lm[28];
   const mEar=mid(lEar,rEar), mS=mid(lS,rS), mH=mid(lH,rH);
 
   // แต่ละมุมมาจาก landmark ชุดเดียวกับที่ JOINT_LANDMARKS ของข้อต่อนั้นตรวจ:
@@ -766,6 +901,7 @@ function onResults(res) {
     lE: 180 - ang3(lS, lE, lWr),
     rW: 180 - ang3(rE, rWr, rIx),
     lW: 180 - ang3(lE, lWr, lIx),
+    knee: 180 - ang3(rH, rK, rA),   // REBA ใช้คิดส่วนเพิ่มของคะแนนขา
   };
 
   // angle labels
@@ -787,9 +923,13 @@ function onResults(res) {
   });
 
   // ── ผ่านด่านกรองคุณภาพก่อน ถึงจะคิดคะแนน ──
-  const out = gate.process(lm, {
-    neck: ang.neck, trunk: ang.trunk, upperArmR: ang.rS, lowerArmR: ang.rE, wristR: ang.rW,
-  });
+  const gAng = {
+    neck: ang.neck, trunk: ang.trunk,
+    upperArmR: ang.rS, lowerArmR: ang.rE, wristR: ang.rW,
+  };
+  if(method==='REBA') gAng.legs = ang.knee;   // RULA ไม่ใช้มุมเข่า
+
+  const out = gate.process(lm, gAng);
 
   if(!out.assessable) {
     if(recording) gatedOut++;      // ไม่เก็บลง buf: ค่าเฉลี่ย session ต้องไม่ปนเฟรมที่เชื่อไม่ได้
@@ -797,9 +937,9 @@ function onResults(res) {
     return;
   }
 
-  const r = rulaFromGate(out.results);
+  const r = scoreFrame(out.results);
   if(recording) buf.push({ ang, r, t:now });
-  if(live) showRula(r, 'live', out);
+  if(live) showScore(r, 'live', out);
 }
 
 // ── ANALYZE SESSION ──
@@ -808,33 +948,37 @@ function analyze() {
   const avg = k => Math.round(buf.reduce((s,f)=>s+f.ang[k],0)/N);
   const avgAng = {neck:avg('neck'),trunk:avg('trunk'),rS:avg('rS'),lS:avg('lS'),
                   rE:avg('rE'),lE:avg('lE'),rW:avg('rW'),lW:avg('lW')};
-  const grands = buf.map(f=>f.r.g);
+  const grands = buf.map(f=>f.r.grand);
   const avgG = grands.reduce((a,b)=>a+b,0)/N;
   const maxG = Math.max(...grands);
-  const lc = [0,0,0,0,0]; buf.forEach(f=>lc[f.r.ac]++);
+  // RULA action level เริ่มที่ 1, REBA risk level เริ่มที่ 0 → นับ 0-4 ครอบคลุมทั้งคู่
+  const lc = [0,0,0,0,0]; buf.forEach(f=>lc[f.r.level]++);
   const pct = lc.map(c=>Math.round(c/N*100));
   const dur = Math.round((buf[N-1].t-buf[0].t)/1000);
-  const worst = buf.reduce((mx,f)=>f.r.g>mx.r.g?f:mx, buf[0]);
+  const worst = buf.reduce((mx,f)=>f.r.grand>mx.r.grand?f:mx, buf[0]);
+  const maxScale = method==='RULA' ? 7 : 15;
 
   $('sumSec').style.display='';
   $('sumTag').textContent = `${dur}s · ${N} frames` + (gatedOut ? ` · กรองออก ${gatedOut}` : '');
-  $('sAvg').textContent=avgG.toFixed(1); $('sAvg').className='sum-v '+rcl(Math.round(avgG));
-  $('sMax').textContent=maxG; $('sMax').className='sum-v '+rcl(maxG<=2?1:maxG<=4?2:maxG<=6?3:4);
+  $('sAvgL').textContent=`${method} เฉลี่ย`; $('sMaxL').textContent=`${method} สูงสุด`;
+  $('sAvgS').textContent=`/${maxScale}`;     $('sMaxS').textContent=`/${maxScale}`;
+  $('sAvg').textContent=avgG.toFixed(1); $('sAvg').className='sum-v '+riskClass(worst.r);
+  $('sMax').textContent=maxG; $('sMax').className='sum-v '+riskClass(worst.r);
   $('sDur').textContent=dur+'s'; $('sFr').textContent=Math.round(N/Math.max(dur,1))+' fps avg';
 
-  const colors=['','#10b981','#f59e0b','#f97316','#ef4444'];
+  const colors=['#10b981','#10b981','#f59e0b','#f97316','#ef4444'];
   const bar=$('rbar'); bar.innerHTML='';
-  for(let i=1;i<=4;i++){if(pct[i]>0){const d=document.createElement('div');d.style.width=pct[i]+'%';d.style.background=colors[i];bar.appendChild(d);}}
+  for(let i=0;i<=4;i++){if(pct[i]>0){const d=document.createElement('div');d.style.width=pct[i]+'%';d.style.background=colors[i];bar.appendChild(d);}}
 
-  showRula(worst.r,'worst');
+  showScore(worst.r,'worst');
   $('sdot').className='sdot on'; $('stxt').textContent='ประมวลผลเสร็จ — ดูผลด้านขวา';
   $('sumSec').scrollIntoView({behavior:'smooth',block:'start'});
 
-  callAI(avgAng, avgG, maxG, pct, dur, worst.r, N, gatedOut);
+  callAI({ avg:avgAng, avgG, maxG, maxScale, pct, dur, worst:worst.r, nUsed:N, nGated:gatedOut });
 }
 
 // ── AI ──
-async function callAI(avg,avgG,maxG,pct,dur,worst,nUsed,nGated) {
+async function callAI({avg,avgG,maxG,maxScale,pct,dur,worst,nUsed,nGated}) {
   $('aiOut').innerHTML='<div class="thinking"><i></i><i></i><i></i>&nbsp;Claude กำลังวิเคราะห์ session...</div>';
   const prompt=`คุณเป็น Certified Professional Ergonomist (CPE) วิเคราะห์ผลบันทึกท่าทางการทำงาน ระยะเวลา ${dur} วินาที
 
@@ -844,10 +988,13 @@ async function callAI(avg,avgG,maxG,pct,dur,worst,nUsed,nGated) {
 - ไหล่ซ้าย ${avg.lS}° | ข้อศอกซ้าย ${avg.lE}° | ข้อมือซ้าย ${avg.lW}°
 (มุมข้อศอก/ข้อมือวัดจากท่าเหยียดตรง: 0° = เหยียดตรง)
 
-RULA: เฉลี่ย ${avgG.toFixed(1)}/7 | สูงสุด ${maxG}/7
-สัดส่วนเวลา: ปลอดภัย ${pct[1]}% | ปานกลาง ${pct[2]}% | สูง ${pct[3]}% | สูงมาก ${pct[4]}%
+คะแนน ${method} (ตาม worksheet มาตรฐาน): เฉลี่ย ${avgG.toFixed(1)}/${maxScale} | สูงสุด ${maxG}/${maxScale}
+ท่าที่แย่ที่สุดในช่วงบันทึก: ${worst.lv} — ${worst.dc}
+ขั้นตอน worksheet ของท่านั้น: ${SCORE_LAYOUT[method].sheet.map(([l,k])=>`${l} ${worst[k]}`).join(' | ')}
+สัดส่วนเวลาตามระดับความเสี่ยง: ${pct.map((p,i)=>p?`ระดับ ${i} = ${p}%`:null).filter(Boolean).join(' | ')}
 
 คุณภาพข้อมูล: ใช้ ${nUsed} เฟรมที่ผ่านเกณฑ์คุณภาพ${nGated ? ` (คัดทิ้ง ${nGated} เฟรมที่ landmark ไม่ชัดหรือมุมเกินพิสัยร่างกาย)` : ''}
+${isAllDefault(factors) ? 'หมายเหตุ: ผู้ประเมินยังไม่ได้กรอกปัจจัยด้านน้ำหนัก/การจับยึด/การทำซ้ำ คะแนนนี้จึงเป็นขอบล่าง ให้ระบุในคำแนะนำว่าควรกรอกเพิ่มเพื่อความแม่นยำ' : 'ผู้ประเมินกรอกปัจจัยด้านภาระงานครบแล้ว'}
 
 ให้คำแนะนำภาษาไทย 4 ข้อ กระชับชัดเจน:
 1) ภาพรวมความเสี่ยงของท่าทางนี้
@@ -868,6 +1015,69 @@ RULA: เฉลี่ย ${avgG.toFixed(1)}/7 | สูงสุด ${maxG}/7
     $('aiOut').innerHTML=`<span style="color:var(--red)">❌ ${e.message}</span>`;
   }
 }
+
+// ── ปัจจัยที่ผู้ประเมินกรอก ──
+function buildFactors() {
+  const list = $('facList');
+  list.innerHTML = '';
+  for (const f of FACTOR_SPEC[method]) {
+    const row = document.createElement('div'); row.className = 'fac-r';
+    const lbl = document.createElement('div'); lbl.className = 'fac-t'; lbl.textContent = f.t;
+    row.appendChild(lbl);
+
+    let input;
+    if (f.opts) {
+      input = document.createElement('select');
+      for (const [v, txt] of f.opts) {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = txt;
+        input.appendChild(o);
+      }
+      input.value = factors[f.k];
+      input.onchange = () => { factors[f.k] = Number(input.value); updateFacTag(); };
+    } else {
+      input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = !!factors[f.k];
+      input.onchange = () => { factors[f.k] = input.checked; updateFacTag(); };
+    }
+    row.appendChild(input);
+    list.appendChild(row);
+  }
+  updateFacTag();
+}
+
+function updateFacTag() {
+  $('facTag').textContent = isAllDefault(factors) ? 'ค่าเริ่มต้น' : 'กรอกแล้ว';
+}
+
+// ── สลับมาตรฐานการประเมิน ──
+function setMethod(m) {
+  if (m === method) return;
+  method = m;
+  // แต่ละมาตรฐานใช้ SCORE_BINS และชุดข้อต่อคนละชุด ต้องสร้าง gate ใหม่
+  gate = new AssessmentGate(method, JOINT_MAP[method]);
+
+  $('mRULA').className = 'mbtn' + (m === 'RULA' ? ' on' : '');
+  $('mREBA').className = 'mbtn' + (m === 'REBA' ? ' on' : '');
+  $('scTitle').textContent = m + ' Score';
+  $('rGlbl').textContent = SCORE_LAYOUT[m].grandLabel;
+  $('rAlbl').textContent = SCORE_LAYOUT[m].actionLabel;
+
+  // ผลที่บันทึกไว้คิดด้วยมาตรฐานเดิม เอามาปนกันไม่ได้
+  buf = []; gatedOut = 0;
+  $('rtag').textContent = 'LIVE';
+  $('sumSec').style.display = 'none';
+  clearScores();
+  $('aLv').textContent = 'รอผลการวิเคราะห์';
+  $('aDc').textContent = 'เปิดกล้องแล้วกด "บันทึก & วิเคราะห์ท่าทาง"';
+  buildFactors();
+}
+
+$('mRULA').onclick = () => setMethod('RULA');
+$('mREBA').onclick = () => setMethod('REBA');
+buildFactors();
+clearScores();
 
 // สคริปต์นี้เป็น ES module (ต้อง import ergoGate.js) ตัวแปรจึงไม่หลุดไป global
 // เอง แต่ปุ่มใน HTML ใช้ inline onclick ซึ่งมองหาฟังก์ชันที่ window เท่านั้น
