@@ -89,7 +89,9 @@ export const SCORE_BINS = {
   RULA: {
     upperArm: { bounds: [-20, 20, 45, 90], scores: [2, 1, 2, 3, 4] },
     lowerArm: { bounds: [60, 100],         scores: [2, 1, 2] },
-    wrist:    { bounds: [-15, 15],         scores: [3, 1, 3] },
+    // worksheet RULA แบ่งข้อมือ 3 ระดับ: ตรง=1, งอ/กระดก 0-15°=2, >15°=3
+    // "ตรง" ใช้เป็นแถบ ±5° เพราะ landmark ไม่มีทางนิ่งพอจะแตะ 0.0° พอดี
+    wrist:    { bounds: [-15, -5, 5, 15],  scores: [3, 2, 1, 2, 3] },
     neck:     { bounds: [0, 10, 20],       scores: [4, 1, 2, 3] },
     // neutral ใช้เป็น "ช่วง" ±5° ไม่ใช่จุดเดียวที่ 0° เพราะ landmark
     // ไม่มีทางนิ่งพอที่จะแตะ 0.0° พอดี
@@ -101,6 +103,9 @@ export const SCORE_BINS = {
     wrist:    { bounds: [-15, 15],         scores: [2, 1, 2] },
     neck:     { bounds: [0, 20],           scores: [2, 1, 2] },
     trunk:    { bounds: [-20, -5, 5, 20, 60], scores: [3, 2, 1, 2, 3, 4] },
+    // REBA legs: คะแนน "ส่วนเพิ่ม" จากมุมเข่า (งอ 30-60° +1, >60° +2)
+    // ฐาน 1/2 (ลงน้ำหนักสองขา / ขาเดียวหรือไม่มั่นคง) ผู้ประเมินเป็นคนกรอก
+    knee:     { bounds: [30, 60],          scores: [0, 1, 2] },
   },
 };
 
