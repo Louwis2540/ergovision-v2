@@ -1057,6 +1057,9 @@ function setMethod(m) {
   method = m;
   // แต่ละมาตรฐานใช้ SCORE_BINS และชุดข้อต่อคนละชุด ต้องสร้าง gate ใหม่
   gate = new AssessmentGate(method, JOINT_MAP[method]);
+  // RULA/REBA ใช้ factors ก้อนเดียวกัน ค่าจากมาตรฐานเดิมต้องไม่ค้าง
+  // (ไม่งั้น isAllDefault ผิด → facTag/คำเตือน underestimate เพี้ยน)
+  factors = {...DEFAULT_FACTORS};
 
   $('mRULA').className = 'mbtn' + (m === 'RULA' ? ' on' : '');
   $('mREBA').className = 'mbtn' + (m === 'REBA' ? ' on' : '');
