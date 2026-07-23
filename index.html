@@ -190,6 +190,10 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
 
 /* rula */
 .rg { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 10px; }
+/* คะแนนรายข้อต่อ 5 ช่อง แยกแถวจาก Grand/Action เพื่อให้ตัวเลขหลักเด่น */
+.rg-j { grid-template-columns: repeat(5,1fr); }
+.rg-j .rv { font-size: 18px; }
+.rg-g { grid-template-columns: repeat(2,1fr); }
 .rc { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
 .rl2 { font-size: 9px; color: var(--muted); margin-bottom: 3px; }
 .rv { font-size: 22px; font-weight: 700; color: var(--text); }
@@ -352,8 +356,10 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
         <div class="ac"><div class="albl">Trunk</div><div class="aval" id="aT">--<sub>°</sub></div><div class="abar"><div class="afil" id="bT"></div></div></div>
         <div class="ac"><div class="albl">R. Shoulder</div><div class="aval" id="aRS">--<sub>°</sub></div><div class="abar"><div class="afil" id="bRS"></div></div></div>
         <div class="ac"><div class="albl">R. Elbow</div><div class="aval" id="aRE">--<sub>°</sub></div><div class="abar"><div class="afil" id="bRE"></div></div></div>
+        <div class="ac"><div class="albl">R. Wrist</div><div class="aval" id="aRW">--<sub>°</sub></div><div class="abar"><div class="afil" id="bRW"></div></div></div>
         <div class="ac"><div class="albl">L. Shoulder</div><div class="aval" id="aLS">--<sub>°</sub></div><div class="abar"><div class="afil" id="bLS"></div></div></div>
         <div class="ac"><div class="albl">L. Elbow</div><div class="aval" id="aLE">--<sub>°</sub></div><div class="abar"><div class="afil" id="bLE"></div></div></div>
+        <div class="ac"><div class="albl">L. Wrist</div><div class="aval" id="aLW">--<sub>°</sub></div><div class="abar"><div class="afil" id="bLW"></div></div></div>
       </div>
     </div>
 
@@ -389,11 +395,14 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events
         <div class="gate-msg" id="gateMsg">—</div>
         <div class="gate-prog" id="gateProgWrap" style="display:none"><div class="gate-prog-fill" id="gateProg" style="width:0%"></div></div>
       </div>
-      <div class="rg">
+      <div class="rg rg-j">
         <div class="rc"><div class="rl2">Neck</div><div class="rv" id="rN">-</div></div>
         <div class="rc"><div class="rl2">Trunk</div><div class="rv" id="rT">-</div></div>
         <div class="rc"><div class="rl2">Shoulder</div><div class="rv" id="rS">-</div></div>
         <div class="rc"><div class="rl2">Elbow</div><div class="rv" id="rE">-</div></div>
+        <div class="rc"><div class="rl2">Wrist</div><div class="rv" id="rW">-</div></div>
+      </div>
+      <div class="rg rg-g">
         <div class="rc"><div class="rl2">Grand Score</div><div class="rv" id="rG" style="font-size:26px">-</div></div>
         <div class="rc"><div class="rl2">Action Level</div><div class="rv" id="rA" style="font-size:26px">-</div></div>
       </div>
@@ -451,9 +460,12 @@ const gate = new AssessmentGate('RULA', {
   trunk:      'trunk',
   upperArmR:  'upperArm',
   lowerArmR:  'lowerArm',
+  wristR:     'wrist',
 });
 
-const JOINT_TH = { neck:'คอ', trunk:'ลำตัว', upperArmR:'ไหล่ขวา', lowerArmR:'ข้อศอกขวา' };
+const JOINT_TH = {
+  neck:'คอ', trunk:'ลำตัว', upperArmR:'ไหล่ขวา', lowerArmR:'ข้อศอกขวา', wristR:'ข้อมือขวา',
+};
 
 // ── UI STATE MACHINE ──
 function setState(s) {
@@ -620,14 +632,21 @@ function ang3(A,B,C) {
 }
 function vAng(t,b) { return Math.round(Math.abs(Math.atan2(b.x-t.x,b.y-t.y)*180/Math.PI)); }
 
-// RULA grand score — สูตรเดิมของแอป เปลี่ยนเฉพาะ "ที่มา" ของคะแนนย่อย
-// จากเกณฑ์ if/else แบบ hard cut มาเป็นคะแนนที่ผ่าน median + hysteresis ของ gate
+// RULA grand score — คะแนนย่อยมาจาก gate (ผ่าน median + hysteresis แล้ว)
+//
+// จัดกลุ่มตาม RULA: Group A = แขน+ข้อมือ (ไหล่/ศอก/ข้อมือ), Group B = คอ+ลำตัว
+// ข้อมือถูกรวมเข้า Group A ตามมาตรฐาน
+//
+// ข้อจำกัดที่ยังเหลือ: RULA จริงใช้ตาราง A/B/C ในการรวมคะแนน รวมถึง wrist twist,
+// muscle use และ force/load ซึ่งสูตรนี้ยังไม่มี — ตัวเลขจึงเป็นค่าประมาณ
+// ใช้คัดกรองได้ แต่ยังแทนการประเมินโดยนักการยศาสตร์ไม่ได้
 function rulaFromGate(results) {
   const n = results.neck.score,      t = results.trunk.score;
   const s = results.upperArmR.score, e = results.lowerArmR.score;
-  const g = Math.min(7, Math.round((Math.max(n,t)+Math.max(s,e))/2+1));
+  const w = results.wristR.score;
+  const g = Math.min(7, Math.round((Math.max(n,t)+Math.max(s,e,w))/2+1));
   const ac = g<=2?1:g<=4?2:g<=6?3:4;
-  return { n,t,s,e,g,ac,
+  return { n,t,s,e,w,g,ac,
     lv:['','Acceptable','Investigate','Investigate soon','Investigate NOW'][ac],
     dc:['','ท่าทางอยู่ในเกณฑ์ปลอดภัย','ควรตรวจสอบและพิจารณาปรับปรุง','ต้องปรับปรุงในเร็วๆ นี้ ความเสี่ยงสูง','ต้องแก้ไขทันที! ความเสี่ยงสูงมาก'][ac]
   };
@@ -638,7 +657,7 @@ const fcl = a => ['','fl','fm','fh','fu'][a]||'';
 
 // ── GATE UI ──
 function clearScores() {
-  ['rN','rT','rS','rE','rG','rA'].forEach(id=>{ $(id).textContent='–'; $(id).className='rv'; });
+  ['rN','rT','rS','rE','rW','rG','rA'].forEach(id=>{ $(id).textContent='–'; $(id).className='rv'; });
   $('aNum').textContent='?'; $('aNum').className='action-num';
   $('nearHint').style.display='none';
 }
@@ -688,7 +707,7 @@ function showGateBlock(out) {
 function showRula(r, mode='live', out=null) {
   $('gateBanner').style.display='none';
   $('rN').textContent=r.n; $('rT').textContent=r.t;
-  $('rS').textContent=r.s; $('rE').textContent=r.e;
+  $('rS').textContent=r.s; $('rE').textContent=r.e; $('rW').textContent=r.w;
   $('rG').textContent=r.g; $('rG').className='rv '+rcl(r.ac);
   $('rA').textContent=r.ac; $('rA').className='rv '+rcl(r.ac);
   $('aNum').textContent=r.ac; $('aNum').className='action-num '+rcl(r.ac);
@@ -725,21 +744,28 @@ function onResults(res) {
 
   const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   const lEar=lm[7], rEar=lm[8], lS=lm[11], rS=lm[12], lE=lm[13], rE=lm[14],
-        lW=lm[15], rW=lm[16], lH=lm[23], rH=lm[24];
+        lWr=lm[15], rWr=lm[16], lIx=lm[19], rIx=lm[20], lH=lm[23], rH=lm[24];
   const mEar=mid(lEar,rEar), mS=mid(lS,rS), mH=mid(lH,rH);
 
   // แต่ละมุมมาจาก landmark ชุดเดียวกับที่ JOINT_LANDMARKS ของข้อต่อนั้นตรวจ:
-  //   neck      ← ears + shoulders      trunk     ← shoulders + hips
-  //   upperArmR ← R hip/shoulder/elbow  lowerArmR ← R shoulder/elbow/wrist
-  // lowerArm เป็น "flexion วัดจากแขนเหยียด" (เหยียดสุด = 0°) ตามนิยาม RULA
-  // จึงกลับด้านมุมข้อศอกดิบด้วย 180 − θ ให้ตรงกับ ROM [0,155] และ bin [60,100]
+  //   neck      ← ears + shoulders        trunk     ← shoulders + hips
+  //   upperArmR ← R hip/shoulder/elbow    lowerArmR ← R shoulder/elbow/wrist
+  //   wristR    ← R elbow/wrist/index
+  // lowerArm/wrist เป็น "การงอวัดจากท่าเหยียดตรง" (ตรง = 0°) ตามนิยาม RULA
+  // จึงกลับด้านมุมดิบด้วย 180 − θ ให้ตรงกับ ROM และ bin ที่ ergoGate กำหนดไว้
+  //
+  // ข้อจำกัด: มุมข้อมือเป็นค่าสัมบูรณ์ แยกงอขึ้น/งอลงไม่ได้ — ไม่กระทบคะแนน
+  // เพราะ bin ของ wrist สมมาตร (±15° ได้คะแนนเท่ากัน) แต่ถ้าจะทำ wrist twist
+  // หรือแยกทิศทางในอนาคต ต้องใช้ landmark pinky/thumb เพิ่ม
   const ang = {
     neck:  vAng(mEar, mS),
     trunk: vAng(mS, mH),
     rS: ang3(rH, rS, rE),
     lS: ang3(lH, lS, lE),
-    rE: 180 - ang3(rS, rE, rW),
-    lE: 180 - ang3(lS, lE, lW),
+    rE: 180 - ang3(rS, rE, rWr),
+    lE: 180 - ang3(lS, lE, lWr),
+    rW: 180 - ang3(rE, rWr, rIx),
+    lW: 180 - ang3(lE, lWr, lIx),
   };
 
   // angle labels
@@ -751,8 +777,8 @@ function onResults(res) {
 
   // มุมดิบแสดงตลอด — ด่านกรองคุมเฉพาะ "คะแนนความเสี่ยง" ไม่ใช่ค่าที่วัดได้
   [['aN','bN',ang.neck,90],['aT','bT',ang.trunk,90],
-   ['aRS','bRS',ang.rS,180],['aRE','bRE',ang.rE,180],
-   ['aLS','bLS',ang.lS,180],['aLE','bLE',ang.lE,180]
+   ['aRS','bRS',ang.rS,180],['aRE','bRE',ang.rE,180],['aRW','bRW',ang.rW,80],
+   ['aLS','bLS',ang.lS,180],['aLE','bLE',ang.lE,180],['aLW','bLW',ang.lW,80]
   ].forEach(([vi,bi,val,mx])=>{
     $(vi).innerHTML=val+'<sub>°</sub>';
     const p=Math.min(100,Math.max(0,val/mx*100)), bar=$(bi);
@@ -762,7 +788,7 @@ function onResults(res) {
 
   // ── ผ่านด่านกรองคุณภาพก่อน ถึงจะคิดคะแนน ──
   const out = gate.process(lm, {
-    neck: ang.neck, trunk: ang.trunk, upperArmR: ang.rS, lowerArmR: ang.rE,
+    neck: ang.neck, trunk: ang.trunk, upperArmR: ang.rS, lowerArmR: ang.rE, wristR: ang.rW,
   });
 
   if(!out.assessable) {
@@ -780,7 +806,8 @@ function onResults(res) {
 function analyze() {
   const N = buf.length;
   const avg = k => Math.round(buf.reduce((s,f)=>s+f.ang[k],0)/N);
-  const avgAng = {neck:avg('neck'),trunk:avg('trunk'),rS:avg('rS'),lS:avg('lS'),rE:avg('rE'),lE:avg('lE')};
+  const avgAng = {neck:avg('neck'),trunk:avg('trunk'),rS:avg('rS'),lS:avg('lS'),
+                  rE:avg('rE'),lE:avg('lE'),rW:avg('rW'),lW:avg('lW')};
   const grands = buf.map(f=>f.r.g);
   const avgG = grands.reduce((a,b)=>a+b,0)/N;
   const maxG = Math.max(...grands);
@@ -813,8 +840,9 @@ async function callAI(avg,avgG,maxG,pct,dur,worst,nUsed,nGated) {
 
 ค่าเฉลี่ยมุมข้อต่อ:
 - คอ (Neck) ${avg.neck}° | ลำตัว (Trunk) ${avg.trunk}°
-- ไหล่ขวา ${avg.rS}° | ข้อศอกขวา ${avg.rE}°
-- ไหล่ซ้าย ${avg.lS}° | ข้อศอกซ้าย ${avg.lE}°
+- ไหล่ขวา ${avg.rS}° | ข้อศอกขวา ${avg.rE}° | ข้อมือขวา ${avg.rW}°
+- ไหล่ซ้าย ${avg.lS}° | ข้อศอกซ้าย ${avg.lE}° | ข้อมือซ้าย ${avg.lW}°
+(มุมข้อศอก/ข้อมือวัดจากท่าเหยียดตรง: 0° = เหยียดตรง)
 
 RULA: เฉลี่ย ${avgG.toFixed(1)}/7 | สูงสุด ${maxG}/7
 สัดส่วนเวลา: ปลอดภัย ${pct[1]}% | ปานกลาง ${pct[2]}% | สูง ${pct[3]}% | สูงมาก ${pct[4]}%
